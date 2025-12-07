@@ -6,7 +6,7 @@
 /*   By: okruhlia <okruhlia@student.42warsaw.pl>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/30 07:18:26 by okruhlia          #+#    #+#             */
-/*   Updated: 2025/11/12 01:11:28 by okruhlia         ###   ########.fr       */
+/*   Updated: 2025/11/14 19:59:29 by okruhlia         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ char	*get_next_line(int fd)
 	head = NULL;
 	line = NULL;
 	str_len = 0;
-	if (fd < 0 != 0 || (read(fd, 0, 0) < 0))
+	if (fd < 0 || BUFFER_SIZE < 0 || (read(fd, 0, 0) < 0))
 		return (NULL);
 	if (!process_stash(&stash, &head, &str_len))
 		read_string(fd, &head, &stash, &str_len);
@@ -34,10 +34,10 @@ char	*get_next_line(int fd)
 
 void	read_string(int fd, t_list **head, t_list **stash, size_t *str_len)
 {
-	t_list	**tail_ptr;
-	ssize_t	bytes_read;
-	ssize_t	nl_pos;
-	char	buf[BUFFER_SIZE];
+	t_list		**tail_ptr;
+	ssize_t		bytes_read;
+	ssize_t		nl_pos;
+	static char	buf[BUFFER_SIZE];
 
 	if (*head)
 		tail_ptr = &((*head)->next_ptr);
@@ -108,44 +108,3 @@ void	restash(t_list **stash, t_list **head, size_t *str_len, ssize_t *next_n)
 	free_t_list(stash);
 	*stash = new_stash;
 }
-
-//void	read_string(int fd, t_list **head, t_list **stash, size_t *str_len)
-//{
-//	t_list	**tail_ptr;
-//	t_list	*new_node;
-//	ssize_t	bytes_read;
-//	ssize_t	n_signed;
-//	char	buf[BUFFER_SIZE];
-//
-//	n_signed = 0;
-//	new_node = NULL;
-//	if (*head)
-//		tail_ptr = &((*head)->next_ptr);
-//	else
-//		tail_ptr = head;
-//	bytes_read = read(fd, buf, BUFFER_SIZE);
-//	while (bytes_read > 0)
-//	{
-//		n_signed = find_n_line(buf, bytes_read);
-//		if (n_signed == -1)
-//		{
-//			*str_len += bytes_read;
-//			new_node = add_next_node(buf, bytes_read);
-//			*tail_ptr = new_node;
-//			tail_ptr = &new_node->next_ptr;
-//		}
-//		else
-//		{
-//			*str_len += n_signed + 1;
-//			new_node = add_next_node(buf, n_signed + 1);
-//			*tail_ptr = new_node;
-//			ssize_t tail_len = bytes_read - (n_signed + 1);
-//			if (tail_len > 0)
-//				*stash = add_next_node(buf + n_signed + 1, tail_len);
-//			else
-//				*stash = NULL;
-//			break ;
-//		}
-//		bytes_read = read(fd, buf, BUFFER_SIZE);
-//	}
-//}
